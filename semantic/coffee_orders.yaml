@@ -1,0 +1,121 @@
+# Apache Ossie semantic model for the standalone ossie-to-sql demo.
+#
+# Conforms to the Apache Ossie core specification (0.3.0.dev0):
+#   https://github.com/apache/ossie
+#
+# Validate with Apache Ossie's own validator:
+#   uv run python vendor/ossie/validation/validate.py semantic/coffee_orders.yaml --report
+#
+# What conformance buys: a vendor-neutral contract checked against the published
+# schema and semantic rules (unique names, valid OSSIE_SQL_2026 expressions).
+# What it leaves to this app: translating portable expressions (such as
+# `source.amount` and `dimension.is_time`) into safe DuckDB SQL.
+version: "0.3.0.dev0"
+name: coffee_shop
+description: Daily orders for a multi-city specialty coffee chain.
+ai_context:
+  instructions: >-
+    Only answer questions about completed orders, revenue, items, and discounts.
+    Refuse questions about profit, margin, cost, refunds, or individual customers.
+    When users ask for "discounts" without specifying average or total, use
+    total_discount_cents. When users ask for "sales" or "revenue", use
+    total_revenue. When users ask for "units" or "units sold", use total_items.
+    Note that online bean shipments may have a NULL city.
+
+datasets:
+  - name: orders
+    source: orders
+    primary_key:
+      - order_id
+    description: >-
+      One row per completed customer order. Covers store, mobile app, and web
+      orders; does not include refunds, costs, or customer identity.
+    fields:
+      - name: order_id
+        expression:
+          sql: order_id
+        datatype: String
+        description: Unique identifier for one order.
+      - name: city
+        expression:
+          sql: city
+        datatype: String
+        description: >-
+          City where the order was fulfilled (Austin, Seattle, Boston, Denver).
+          Null for unattributed online bean shipments.
+        ai_context:
+          synonyms: ["location", "market"]
+          examples: ["Austin", "Seattle", "Boston", "Denver"]
+      - name: channel
+        expression:
+          sql: channel
+        datatype: String
+        description: How the customer ordered (in_store, mobile_app, or web).
+        ai_context:
+          synonyms: ["order channel", "platform"]
+          examples: ["in_store", "mobile_app", "web"]
+      - name: category
+        expression:
+          sql: category
+        datatype: String
+        description: Primary product category (espresso, pastry, or beans).
+        ai_context:
+          synonyms: ["product", "product type"]
+          examples: ["espresso", "pastry", "beans"]
+      - name: ordered_at
+        expression:
+          sql: ordered_at
+        datatype: DateTime
+        dimension:
+          is_time: true
+        description: Local wall-clock timestamp when the order was placed.
+        ai_context:
+          synonyms: ["order date", "date", "time"]
+    metrics:
+      - name: order_count
+        expression:
+          sql: COUNT(*)
+        datatype: Integer
+        description: Total number of orders placed.
+        ai_context:
+          synonyms: ["orders", "number of orders", "volume"]
+      - name: total_revenue
+        expression:
+          sql: SUM(source.amount)
+        datatype: Float
+        description: Sum of order amounts in USD.
+        ai_context:
+          synonyms: ["sales", "gross sales", "revenue"]
+      - name: average_order_value
+        expression:
+          sql: AVG(source.amount)
+        datatype: Float
+        description: Mean order amount in USD.
+        ai_context:
+          synonyms: ["AOV", "basket size", "avg order"]
+      - name: largest_order
+        expression:
+          sql: MAX(source.amount)
+        datatype: Float
+        description: Highest single order amount in USD.
+      - name: total_items
+        expression:
+          sql: SUM(source.items)
+        datatype: Integer
+        description: Total number of items sold across orders.
+        ai_context:
+          synonyms: ["units sold", "items sold"]
+      - name: average_discount_cents
+        expression:
+          sql: AVG(source.discount_cents)
+        datatype: Float
+        description: Mean discount applied per order, in cents.
+        ai_context:
+          synonyms: ["avg discount", "mean discount"]
+      - name: total_discount_cents
+        expression:
+          sql: SUM(source.discount_cents)
+        datatype: Integer
+        description: Total discounts given across all orders, in cents.
+        ai_context:
+          synonyms: ["discounts", "total discounts", "discount spend"]

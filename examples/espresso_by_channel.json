@@ -1,0 +1,15 @@
+{
+  "metrics": ["total_revenue", "total_items"],
+  "dimensions": ["channel"],
+  "filters": [
+    {
+      "dimension": "category",
+      "op": "=",
+      "value": "espresso"
+    }
+  ],
+  "order_by": {
+    "metric": "total_revenue",
+    "direction": "desc"
+  }
+}

@@ -1,0 +1,25 @@
+order_id,city,channel,category,ordered_at,amount,items,discount_cents
+ORD-1001,Austin,in_store,espresso,2026-01-05 08:12:00,11.50,2,0
+ORD-1002,Austin,mobile_app,pastry,2026-01-05 09:05:00,9.25,2,100
+ORD-1003,Seattle,in_store,espresso,2026-01-05 08:40:00,14.00,3,0
+ORD-1004,Seattle,web,beans,2026-01-05 14:22:00,38.00,2,500
+ORD-1005,Boston,in_store,espresso,2026-01-06 07:55:00,6.75,1,0
+ORD-1006,Boston,mobile_app,espresso,2026-01-06 10:15:00,13.50,2,150
+ORD-1007,Denver,in_store,pastry,2026-01-06 11:30:00,8.50,2,0
+ORD-1008,Austin,web,beans,2026-01-07 16:45:00,42.00,2,400
+ORD-1009,Seattle,mobile_app,espresso,2026-01-07 08:18:00,12.25,2,50
+ORD-1010,Boston,web,beans,2026-01-07 19:02:00,29.00,1,0
+ORD-1011,Denver,mobile_app,espresso,2026-01-08 09:10:00,10.00,2,100
+ORD-1012,,web,beans,2026-01-08 13:40:00,54.00,3,600
+ORD-1013,Austin,in_store,espresso,2026-01-09 08:05:00,15.75,3,0
+ORD-1014,Seattle,in_store,pastry,2026-01-09 09:50:00,7.50,1,0
+ORD-1015,Denver,in_store,espresso,2026-01-09 10:25:00,11.00,2,0
+ORD-1016,Boston,in_store,pastry,2026-01-10 09:15:00,12.00,3,200
+ORD-1017,Austin,mobile_app,espresso,2026-01-10 11:00:00,16.50,3,100
+ORD-1018,Seattle,web,beans,2026-01-11 15:10:00,46.00,2,500
+ORD-1019,Denver,web,beans,2026-01-11 17:30:00,34.00,2,300
+ORD-1020,Austin,in_store,pastry,2026-01-12 08:50:00,10.50,2,0
+ORD-1021,Boston,mobile_app,espresso,2026-01-12 09:40:00,14.25,2,100
+ORD-1022,Seattle,in_store,espresso,2026-01-13 08:02:00,18.00,4,0
+ORD-1023,,web,beans,2026-01-13 20:15:00,62.00,3,800
+ORD-1024,Denver,mobile_app,pastry,2026-01-14 10:05:00,9.75,2,50

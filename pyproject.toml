@@ -1,0 +1,65 @@
+[project]
+name = "ossie-to-sql"
+version = "0.1.0"
+description = "Hack/demo: minimal, unofficial Apache Ossie semantic-model-to-SQL compiler in Python + DuckDB."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+    "apache-ossie @ git+https://github.com/apache/ossie.git#subdirectory=python",
+    "click>=8.1.0",
+    "duckdb>=1.2.0",
+    "httpx>=0.27.0",
+    "pyyaml>=6.0.3",
+    "rich>=13.0.0",
+    "sqlglot>=30.29.0",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.2.0",
+]
+
+[project.scripts]
+ossie-to-sql = "ossie_to_sql.cli:main"
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.26.0",
+    "mypy>=1.15.0",
+    "pytest>=8.3.0",
+    "ruff>=0.11.0",
+    "types-pyyaml>=6.0.12",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ossie_to_sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unused_ignores = true
+exclude = ["^vendor/"]
+
+[[tool.mypy.overrides]]
+module = ["duckdb", "duckdb.*", "ossie", "ossie.*", "psycopg", "psycopg.*"]
+ignore_missing_imports = true

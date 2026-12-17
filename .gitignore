@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+dist/
+build/
+*.egg-info/
+PLAN.md
+BLOG_OUTLINE.md
+!.env.example
+work
+.mypy_cache
+.ruff_cache

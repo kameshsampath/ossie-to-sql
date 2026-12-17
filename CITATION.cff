@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "ossie-to-sql"
+message: "If you use this demo or reference its patterns, please cite it as below."
+type: software
+authors:
+  - family-names: Sampath
+    given-names: Kamesh
+    alias: kameshsampath
+repository-code: "https://github.com/kameshsampath/ossie-to-sql"
+url: "https://github.com/kameshsampath/ossie-to-sql"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-17"
+keywords:
+  - apache-ossie
+  - semantic-layer
+  - duckdb
+  - postgresql
+  - sqlglot
+  - text-to-sql
+  - python
+  - llm

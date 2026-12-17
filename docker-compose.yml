@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ossie-postgres
+    environment:
+      POSTGRES_USER: ossie
+      POSTGRES_PASSWORD: ossie
+      POSTGRES_DB: coffee_shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - ./data:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ossie -d coffee_shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

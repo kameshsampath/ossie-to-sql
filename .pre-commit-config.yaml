@@ -1,0 +1,18 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.12
+    hooks:
+      - id: ruff
+        args: [--fix]
+        exclude: ^vendor/
+      - id: ruff-format
+        exclude: ^vendor/
+
+  - repo: local
+    hooks:
+      - id: ossie-validate
+        name: Apache Ossie official validator
+        entry: uv run ossie-sql validate --report
+        language: system
+        files: ^semantic/.*\.ya?ml$
+        pass_filenames: false

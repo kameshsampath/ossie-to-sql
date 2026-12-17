@@ -1,0 +1,184 @@
+[tools]
+python = "3.14"
+uv = "latest"
+
+[env]
+_.file = ".env"
+_.python.venv = { path = ".venv", create = true }
+
+# Local LLM defaults (override in .env or your shell)
+LLM_PROVIDER = "lmstudio"
+LLM_MODEL = "qwen/qwen2.5-3b"
+LMSTUDIO_BASE_URL = "http://localhost:1234/v1"
+OLLAMA_BASE_URL = "http://localhost:11434/v1"
+
+# ---------------------------------------------------------------------------
+# Core tasks (zero LLM required)
+# ---------------------------------------------------------------------------
+
+[tasks.sync]
+description = "Sync Python dependencies into .venv"
+run = "uv sync --group dev"
+
+[tasks.validate]
+description = "Verify semantic/*.yaml with Apache Ossie's official validator and print the portability report"
+run = "uv run ossie-to-sql validate --report"
+
+[tasks.lint]
+description = "Check code style and formatting with ruff"
+run = "uv run ruff check src tests && uv run ruff format --check src tests"
+
+[tasks.typecheck]
+description = "Static type-check src/ and tests/ with mypy (strict)"
+run = "uv run mypy src tests"
+
+[tasks.format]
+description = "Format and auto-fix code with ruff"
+run = "uv run ruff check --fix src tests && uv run ruff format src tests"
+
+[tasks.hooks-install]
+description = "Install pre-commit git hooks (ruff + Apache Ossie validator)"
+run = "uvx pre-commit install --install-hooks"
+
+[tasks.models]
+description = "List all discovered Apache Ossie semantic models in semantic/"
+run = "uv run ossie-to-sql models"
+
+[tasks.test]
+description = "Run the pytest suite"
+run = "uv run pytest -v"
+
+[tasks.verify]
+description = "Run ruff lint/format check, mypy typecheck, official Apache Ossie validation, and full pytest suite"
+depends = ["lint", "typecheck", "validate", "test"]
+
+[tasks.demo]
+description = "Run a deterministic zero-LLM sample query against data/orders.csv in DuckDB"
+run = '''uv run ossie-to-sql run --intent '{"metrics": ["order_count", "total_revenue", "average_order_value"], "dimensions": ["city"], "order_by": {"metric": "total_revenue", "direction": "desc"}}' '''
+
+[tasks.compile]
+description = "Compile a JSON intent into DuckDB SQL (pass -- --intent '{...}')"
+quiet = true
+run = "uv run ossie-to-sql compile"
+
+[tasks.run]
+description = "Compile and execute a JSON intent in DuckDB (pass -- --intent '{...}')"
+run = "uv run ossie-to-sql run"
+
+[tasks.run-sql]
+description = "Prompt for a natural-language question, resolve via Ossie + LLM, and execute in DuckDB"
+quiet = true
+run = "uv run ossie-to-sql ask"
+
+# ---------------------------------------------------------------------------
+# Optional local LLM tasks (LM Studio / Ollama)
+# ---------------------------------------------------------------------------
+
+[tasks.probe]
+description = "Check running local LM Studio / Ollama servers and selected model"
+run = "uv run ossie-to-sql probe"
+
+[tasks.ask]
+description = "Ask a natural-language question via the configured LLM (pass your question as an argument)"
+run = "uv run ossie-to-sql ask"
+
+[tasks.llm-setup]
+description = "Download, load, and start the configured local model ($LLM_MODEL) in LM Studio"
+run = '''
+set -eo pipefail
+if [ "$LLM_PROVIDER" != "lmstudio" ]; then
+  echo "llm-setup is for LLM_PROVIDER=lmstudio (current: $LLM_PROVIDER)." >&2
+  echo "For Ollama, run: ollama pull $LLM_MODEL" >&2
+  exit 1
+fi
+if ! command -v lms >/dev/null 2>&1; then
+  echo "lms is not on PATH; install LM Studio (https://lmstudio.ai) and enable the CLI." >&2
+  exit 1
+fi
+if ! lms ls 2>/dev/null | grep -qF "$LLM_MODEL"; then
+  echo "Downloading $LLM_MODEL ..."
+  lms get "$LLM_MODEL" -y
+else
+  echo "Model $LLM_MODEL is already downloaded."
+fi
+if ! lms server status 2>&1 | grep -qi "running"; then
+  echo "Starting LM Studio server ..."
+  lms server start
+fi
+if ! lms ps 2>/dev/null | grep -qF "$LLM_MODEL"; then
+  echo "Loading $LLM_MODEL ..."
+  lms load "$LLM_MODEL" -y
+else
+  echo "Model $LLM_MODEL is already loaded."
+fi
+'''
+
+[tasks.env-check]
+description = "Verify toolchain and that the local model server has $LLM_MODEL downloaded, loaded, and serving"
+run = '''
+set -eo pipefail
+fail=0
+ok()  { printf '  ok    %s\n' "$*"; }
+bad() { printf '  FAIL  %s\n' "$*" >&2; fail=1; }
+
+echo "toolchain"
+if command -v mise >/dev/null 2>&1; then ok "mise $(mise --version 2>/dev/null | awk '{print $1}')"; else bad "mise is not on PATH"; fi
+for cmd in python3 uv; do
+  if command -v "$cmd" >/dev/null 2>&1; then ok "$cmd $(command -v "$cmd")"; else bad "$cmd is not on PATH"; fi
+done
+
+echo
+echo "model server: $LLM_PROVIDER (LLM_MODEL=$LLM_MODEL)"
+case "$LLM_PROVIDER" in
+  lmstudio)
+    if ! command -v lms >/dev/null 2>&1; then
+      bad "lms is not on PATH; install LM Studio (https://lmstudio.ai) or add its bin dir to PATH"
+    else
+      ok "lms $(command -v lms)"
+      if lms ls 2>/dev/null | grep -qF "$LLM_MODEL"; then
+        ok "$LLM_MODEL is downloaded"
+      else
+        bad "$LLM_MODEL is not downloaded; run: mise run llm-setup (or lms get $LLM_MODEL)"
+      fi
+      if lms ps 2>/dev/null | grep -qF "$LLM_MODEL"; then
+        ok "$LLM_MODEL is loaded"
+      else
+        bad "$LLM_MODEL is not loaded; run: mise run llm-setup (or lms load $LLM_MODEL)"
+      fi
+      # `lms server status` reports on stderr, so both streams are checked.
+      if lms server status 2>&1 | grep -qi "running"; then
+        ok "server is running ($LMSTUDIO_BASE_URL)"
+      else
+        bad "server is not running; run: lms server start"
+      fi
+    fi
+    ;;
+  ollama)
+    if ! command -v ollama >/dev/null 2>&1; then
+      bad "ollama is not on PATH; install it from https://ollama.com/download"
+    else
+      ok "ollama $(command -v ollama)"
+      if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qxF "$LLM_MODEL"; then
+        ok "$LLM_MODEL is pulled"
+      else
+        bad "$LLM_MODEL is not pulled; run: ollama pull $LLM_MODEL"
+      fi
+      if ollama ps 2>/dev/null | awk 'NR>1 {print $1}' | grep -qxF "$LLM_MODEL"; then
+        ok "$LLM_MODEL is loaded"
+      else
+        echo "  note  $LLM_MODEL loads on the first request"
+      fi
+    fi
+    ;;
+  *)
+    bad "LLM_PROVIDER must be 'lmstudio' or 'ollama', got '$LLM_PROVIDER'"
+    ;;
+esac
+
+echo
+if [ "$fail" -ne 0 ]; then
+  echo "env-check failed: fix the FAIL lines above before running 'mise run ask'." >&2
+  exit 1
+fi
+echo "env-check: ready"
+'''

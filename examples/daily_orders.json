@@ -1,0 +1,7 @@
+{
+  "metrics": ["order_count", "average_order_value"],
+  "dimensions": ["ordered_at"],
+  "time_granularity": "day",
+  "time_dimension": "ordered_at",
+  "limit": 10
+}

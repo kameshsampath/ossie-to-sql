@@ -1,0 +1,10 @@
+ossie-to-sql
+Copyright 2026 Kamesh Sampath
+
+This product was created by Kamesh Sampath (https://github.com/kameshsampath).
+
+This repository is an unofficial educational demo and is not affiliated with or
+endorsed by the Apache Software Foundation.
+
+This product includes unmodified schema and validation files from Apache Ossie
+(https://github.com/apache/ossie), licensed under the Apache License, Version 2.0.
