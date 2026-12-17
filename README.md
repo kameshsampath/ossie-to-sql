@@ -7,6 +7,10 @@ A minimal, vendor-neutral **Apache Ossie (`0.3.0.dev0`)** semantic-model-to-SQL 
 
 Define one Apache Ossie YAML file. Validate it against the standard. Compile closed-vocabulary JSON intents into read-only SQL—with or without an LLM.
 
+> Read the full walkthrough on [Medium](https://medium.com/@kameshsampath/stop-asking-llms-to-write-sql-intent-driven-analytics-with-apache-ossie-a7fd6304bacc) or watch the 80-second end-to-end demo (DuckDB -> PostgreSQL 17 + local 3B LLM):
+
+[![Watch the end-to-end demo: Apache Ossie on DuckDB & PostgreSQL 17](https://img.youtube.com/vi/7jMa6tLfxeI/maxresdefault.jpg)](https://youtu.be/7jMa6tLfxeI)
+
 ## Why This Demo Exists
 
 Most "AI + Semantic Layer" demos paste YAML into a prompt and still ask an LLM to write SQL. This demo uses a **closed-vocabulary** pattern instead: the LLM can only choose from the fixed list of metric and dimension names declared in the Apache Ossie YAML. It never writes SQL, never sees physical table names, and cannot invent columns or formulas—a deterministic compiler validates the intent and builds read-only SQL from those approved names.
@@ -144,13 +148,10 @@ The same compiled SQL runs against PostgreSQL via `PostgresRunner` (`SET TRANSAC
 # 1. Start PostgreSQL with data/orders.csv preloaded
 docker compose up -d
 
-# 2. Install the optional psycopg driver
-uv sync --extra postgres
-
-# 3. Run any command against PostgreSQL via OSSIE_PG_DSN or --pg-dsn
+# 2. Run any command against PostgreSQL via OSSIE_PG_DSN or --pg-dsn
 export OSSIE_PG_DSN="postgresql://ossie:ossie@localhost:5432/coffee_shop"
-uv run ossie-to-sql run --intent-file examples/revenue_by_city.json
-uv run ossie-to-sql ask "What is our AOV by platform?"
+uv run --extra postgres ossie-to-sql run --intent-file examples/revenue_by_city.json
+uv run --extra postgres ossie-to-sql ask "What is our AOV by platform?"
 ```
 
 Leave `OSSIE_PG_DSN` unset to use the default local DuckDB runner.
